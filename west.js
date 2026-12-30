@@ -80,15 +80,15 @@ liftButton.onclick=takeLift;
    rect('#edbc63',stone,a,b,along?3:.115,along?.115:3,.122)
   }
  }
- road(-444,155,14,221);road(-154,262,588,10);road(-106,335,9,248);road(143,186,10,152);
+ road(-444,155,14,221);road(-154,262,588,10);road(-106.8,335,9,248);road(143,186,10,152);
  rect('#504e51',asphalt,-444.5,91.5,29,24,.47,-.37);
  for(let a of [-458.8,-430.2])rect(buff,stone,a,91.5,.4,22,1.16);
  for(let z of [81,102])rect(tar,asphalt,-444,z,14,1,.119);
  for(let x of [-454,-434])promenade([x,35],[x,254.5],4.6);
  for(let z of [254.5,269.5])promenade([-447,z],[140,z],4.1);
- for(let x of [-113,-99])promenade([x,235],[x,449],3.75);
+ for(let x of [-113,-99])promenade([x,255],[x,449],3.75);
  for(let x of [-245,-106,22,-312]){
-  for(let j=-4;j<=4;j++)rect(white,stone,x+j*.79,262,.47,9.8,.132);
+  for(let j=-4;j<=4;j++)rect(white,stone,x+j*.79,262,.47,9.8,.145);
   for(let s of [-1,1])rect(white,stone,x+5*s,262+2.53*s,.41,4.46,.13)
  }
  for(let z of [254,269,336])for(let j=-3;j<=3;j++)rect(white,stone,-106,z+j*.84,8.98,.51,.142);
@@ -127,7 +127,20 @@ liftButton.onclick=takeLift;
  rect('#ccbba4',sidewalk,x,275,14,14,.10);
  for(let i=-3;i<=3;i++)rect('#b89c83',stone,x+i*2,275,.035,14,.105);
  for(let i=0;i<7;i++)rect('#b89c83',stone,x,269+i*2,14,.035,.105);
- rect(glaze,blueGlass,x,281.25,15.95,2.1,20.68,0);
+ rect('#133f6c',blueGlass,x,281.25,15.95,2.1,20.68,0);
+ for(let side of [-1,1]){
+  // Curved glass bands project beyond the ground-level arcade.
+  for(let i=0;i<19;i++){
+   let a=i*1.94,off=(a+1)*.0058,z=284.5+a*a*.0029;
+   let u=x+side*(9.32+a),theta=-side*off;
+   box('#1b537a',blueGlass,u,10.23,z,2.01,9.83,.26,theta);
+   for(let y of [5.55,7.36,9.17,10.98,12.79,14.6])box('#b4c6c7',silver,u,y,z-.195,2.02,.091,.16,theta);
+   box('#b5c1bd',silver,u-.94*side,10.23,z-.22, .071,9.85,.153,theta);
+   box('#d6cabc',stone,u,4.87,z+.94,2.07,.89,2.94,theta);
+   box('#cacccc',silver,u,15.35,z+.9,2.07,.63,3.72,theta);
+   if(i%4===1)tube('#cec0a9',stone,[u,.08,z+.4],[u,4.67,z+.4],.23)
+  }
+ }
  block(x,281.22,16,2.2);
  for(let s of [-1,1]){
   rect('#ddc5a2',stone,x+8.59*s,283.65,1.56,8.76,18.6);
@@ -150,7 +163,7 @@ liftButton.onclick=takeLift;
   if(i%2===0&&Math.abs(i)<6)for(let s of [-1,1])rect(frame,iron,x+i*1.04+s*.16,279.61,.051,.079,.68,.95)
  }
  for(let h of [.16,2.68,3.72])rect(frame,silver,x,279.78,12.52,.14,.12,h);
- for(let [h,w,d,z] of [[4.1,16.3,5.6,277.67],[20.76,21,10,281.45]]){
+ for(let [h,w,d,z] of [[4.1,16.3,5.6,277.67],[20.76,24.4,13,280.9]]){
   rect('#bb8758',wood,x,z,w,d,.21,h);
   rect(alloy,silver,x,z,w+.3,d+.3,.41,h+.21);
   for(let u=-6;u<=6;u+=2)rect('#fff0c0',lit,x+u,z-1,.52,.29,.034,h-.03)
@@ -165,7 +178,7 @@ liftButton.onclick=takeLift;
  const ctx=cv.getContext('2d');ctx.fillStyle='#faf7e9';ctx.fillRect(0,0,512,512);
  ctx.fillStyle='#004b92';ctx.font='bold 495px Georgia,serif';ctx.textAlign='center';ctx.fillText('A',256,425,454);
  ctx.strokeStyle='#fff';ctx.lineWidth=14;ctx.font='bold 225px Arial';ctx.strokeText('★',256,354);ctx.fillStyle='#e96819';ctx.fillText('★',256,354);
- rect(cream,stone,x,279.84,5.5,.35,5.5,10.65);decal(cv,x,13.4,279.64,5.46,5.46,pi,3);
+ rect(cream,stone,x,279.84,4.28,.35,4.28,11.01);decal(cv,x,13.15,279.64,4.25,4.25,pi,3);
  flush()
 }
 doors(-68,314,-pi/2,'TRINITY HALL',7);
@@ -189,6 +202,7 @@ westSign(-244,175,pi,['↑  Maverick Activities Center','←  Fine Arts','←  C
 westSign(26,134,pi,['←  Administration','→  Texas Hall','↑  West Nedderman Dr']);
 westSign(-117,273,pi,['→  MAC','↑  Physical Education','←  Trinity Hall']);
 westSign(-249,252,pi,['WEST NEDDERMAN DR','↑  MAC','→  UTA Boulevard']);
+label(-226,1.62,271.87,2.48,.61,pi,'UTA   /   MAC','#f7e9d5');
 westSign(-226,272,0,['↑  North bridge','←  CAPPA','←  Greek Row Dr']);
 westSign(-440,112,0,['UTA BOULEVARD','↑  Academic A & B','↑  South Cooper St']);
 flush();

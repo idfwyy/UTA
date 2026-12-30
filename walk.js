@@ -69,6 +69,9 @@ const views=[
  [36,249,1.68,56,2,186],[-444,124,1.68,-444,2,18]
 ,[-107,65,1.68,-107,1.88,74],[-107,101,1.68,-107,3.25,115],[-107,115,1.68,-107,2.45,131],[-107,140,1.68,-107,4,127]
 ,[-2,-14.6,1.51,-2,1.43,-17],[-106,141.6,1.53,-106,1.36,139],[-239,87,1.68,-218,1.7,91]
+,[-1.97,-15.79,1.62,-2,2.168,-17],[-2.22,-16.71,1.51,-2.78,2.218,-17]
+,[-107,186,1.68,-107,1.83,205],[-108,228,1.68,-107,2.2,200],[-41,-239,1.68,-57,1.37,-239],[-229,252,1.68,-245,7,281],[-100,68.5,1.68,-107,1.68,74]
+,[-107,82.4,1.68,-107,1.95,75.5]
 ];
 function reset(j){
  if(j===46||j===47)scurry[j===46?0:6].phase=21-clock%21+.68;
@@ -79,6 +82,7 @@ function reset(j){
  dirty=true
 }
 function can(x,z){
+ if((x+107.42)**2+(z-204.37)**2<5.32**2)return false;
  if(x< -482||x>291||(x>147&&z>80)||(x>242&&z> -115)||(x>147&&z< -350)||z>467||z< -435||(z< -353&&(x< -255||x> -118))||(x< -431&&z< -129)||(x< -270&&z< -143)||((x< -320||x>50)&&z>280)||(z>80.8&&z<102.2&&(x< -458||x> -431)&&!crossings.some(u=>Math.abs(x-u)<3.49))||insideWall(x,z))return false;
  return !blocks.some(([a,b,c,d])=>x>a-.2&&x<b+.2&&z>c-.2&&z<d+.2)
 }
@@ -90,21 +94,31 @@ function move(dt){
  if(keys.arrowup)pitch=Math.min(1.4,pitch+dt);if(keys.arrowdown)pitch=Math.max(-1.4,pitch-dt);
  if(!(h||f))return;
  if(spot===3||spot===21)reset(0);
- let s=dt*(keys.shift?8.7:4.45)/Math.max(1,Math.hypot(h,f)),dx=(h*Math.cos(yaw)-f*Math.sin(yaw))*s,dz=(-f*Math.cos(yaw)-h*Math.sin(yaw))*s;
+ let s=dt*(keys.shift?7.2:3.66)/Math.max(1,Math.hypot(h,f)),dx=(h*Math.cos(yaw)-f*Math.sin(yaw))*s,dz=(-f*Math.cos(yaw)-h*Math.sin(yaw))*s;
  let n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.13));
  function step(x,z){if(can(x,z)&&Math.abs(yAt(x,z)-yAt(eye.x,eye.z))<.32){eye.x=x;eye.z=z}}
  for(let i=0;i<n;i++){step(eye.x+dx/n,eye.z);step(eye.x,eye.z+dz/n)}
- eye.y+=(yAt(eye.x,eye.z)+1.68-eye.y)*(1.-Math.exp(-dt*15));
+ eye.y+=(yAt(eye.x,eye.z)+1.68-eye.y)*(1.-Math.exp(-dt*11));
 }
-let pixelBudget=1300000,slow=0,fast=0;
+// Use whole display frames, a smoothed frame cost and separate thresholds for up/down.
+const budgets=[890000,1250000,1650000,2150000];
+let quality=2,pixelBudget=budgets[quality],avgCost=1/60,slow=0,fast=0,nextResize=4000;
+document.addEventListener('visibilitychange',()=>{previous=performance.now();keys={};drag=null;stickX=stickY=0});
+
 function draw(t){
  requestAnimationFrame(draw);
- if(!dirty&&t-previous<1000/45-2)return;
- let dt=Math.min(.083,(t-previous)*.001);
  if(document.hidden)return;
- slow=dt>.042?slow+1:0;fast=dt<.034?fast+1:0;
- if(slow>35&&pixelBudget>530000){pixelBudget=Math.max(530000,pixelBudget*.73);slow=0;size()}
- if(fast>240&&pixelBudget<1300000){pixelBudget=Math.min(1300000,pixelBudget*1.12);fast=0;size()}
+ let elapsed=Math.max(0,(t-previous)*.001);
+ if(!dirty&&elapsed<.006)return;
+ let dt=Math.min(.052,elapsed);
+ if(elapsed<.15&&elapsed>0){
+  avgCost+=(elapsed-avgCost)*.045;
+  slow=avgCost>.036?slow+1:0;fast=avgCost<.018?fast+1:0;
+ }
+ if(t>nextResize&&((slow>85&&quality>0)||(fast>520&&quality<budgets.length-1))){
+  quality+=slow>85?-1:1;
+  pixelBudget=budgets[quality];slow=fast=0;nextResize=t+16000;size()
+ }
  previous=t;dirty=false;clock+=dt;uniforms.time.value=clock;
  move(dt);liftHint();$('exitBridge').hidden=!(eye.z>72&&eye.z<109&&crossings.some(x=>Math.abs(eye.x-x)<51));if(Math.hypot(eye.x-shadowFocus.x,eye.z-shadowFocus.z)>105){shadowFocus.set(eye.x,5,eye.z);lighting(uniforms.day.value)}
  flight(clock);forage(clock);drive(clock);stroll(clock);projectCrowd();
@@ -122,7 +136,7 @@ let drag=null;
 canvas.onpointerdown=e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return;
- yaw-=(e.clientX-drag.x)*.0044;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag.y)*.004,-1.42,1.42);
+ yaw-=(e.clientX-drag.x)*.0031;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag.y)*.0030,-1.42,1.42);
  drag.x=e.clientX;drag.y=e.clientY;dirty=true;
 };
 canvas.onlostpointercapture=()=>drag=null;
@@ -163,7 +177,7 @@ function dialogue(t){
  let line=lines[i%lines.length][beat%4],duration=Math.min(3.4,.65+line.length*.064);
  let intensity=T.MathUtils.smoothstep(p,0,.26)*(1-T.MathUtils.smoothstep(p,duration-.28,duration));
  pair.forEach(({model,blob},j)=>{
- model.visible=blob.visible=r<81;
+ model.visible=blob.visible=r<81;setDetail(model,r*r);
  let u=model.material.uniforms;
  u.talk.value=j===active?intensity:0;
  u.listen.value=j!==active?intensity:0;

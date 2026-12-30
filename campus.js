@@ -55,6 +55,7 @@ function terrace(x,z){
 }
 function yAt(x,z){
  if(z>115&&z<460){
+  if(Math.hypot(x+107.42,z-204.37)<10.4)return .146;
   if(Math.abs(z-262)<5.2||Math.abs(x+106)<4.55&&z>=211||Math.abs(x+444)<7.1)return .119;
   if(Math.abs(x+245)<14&&z>=268&&z<282)return .1;
   return .076
@@ -192,6 +193,11 @@ function facade(x,z,yaw,w,bays,front){
  if(front&&k===5&&Math.abs(u+sign*.97)<11)continue;
  let a=u+sign*.977,h=3.12+k*4.13;
  f(frame,stone,a,h,.10,1.36,3.29,.24);f(glass,pane,a,h,.231,1.046,3.07,.048);
+ for(let side of [-1,1]){
+ f('#907b6a',stone,a+side*.56,h,.29,.09,3.21,.25);
+ f('#363e43',iron,a+side*.512,h,.277,.033,3.1,.121)
+ }
+ f('#605b58',iron,a,h+1.49,.326,1.106,.077,.24);
  f(cream,stone,a,h-.06,.267,1.07,.055,.07);
  f('#c5b5a4',stone,a,h-1.58,.3,1.42,.086,.29);
  }}
@@ -259,6 +265,21 @@ for(const [n,levels,P] of layout){
  for(let j=a+1;j<b-1;j+=1.35)place(frame,iron,(j-x)/dx,2.25,.055,4.2,.71)}
  }}
  continue
+ }
+ if(n==='CAPPA Building'&&dist>4.5){
+  place('#b18c63',brick,.5,h/2,dist+.22,h,.48);
+  place('#293541',blueGlass,.5,2.23,dist-.32,3.89,.56);
+  let N=Math.ceil(dist/3.7),span=dist/N;
+  for(let b=0;b<N;b++){
+   place('#bf956d',brick,b/N,2.45,.54,4.9,1.51);
+   place('#a49d93',iron,(b+.5)/N,2.26,.065,3.83,.72);
+  }
+  place('#d5c9b8',stone,.5,4.55,dist+.23,.64,1.93);
+  place('#203647',pane,.5,7.22,dist-.22,3.67,.61);
+  for(let j=0;j<N*2;j++)place('#998872',iron,j/(2*N),7.2,.07,3.71,.95);
+  for(let y of [5.22,9.28,h])place('#ded2bd',stone,.5,y,dist+.32,.27,1.25);
+  for(let j=0;j<N;j++)place('#243038',pane,(j+.5)/N,11.29,.81,1.11,.62);
+  continue
  }
  if(n==='Maverick Activities Center'&&z<292&&v<292){
    place('#bda186',brick,.5,h/2,dist+.16,h,.4);
@@ -470,6 +491,23 @@ function tuft(x,y,z,w,h,d,color,bush=false){
  dye[a]*=Math.max(.42,.91+.44*(positions[i*3+1]-y)/h)
  }}
  const count=bush?12:60;
+ if(!bush&&w>.8){
+ // Peripheral twigs with individual leaves cut into the silhouette.
+ let phase=x+z*.297;
+ for(let v=0;v<28;v++){
+ let a=phase+2.39996*v,b=v/14-1,co=Math.sqrt(1-b*b),dx=co*Math.sin(a),dz=co*Math.cos(a);
+ for(let l=0;l<6;l++){
+ const k=a+l*2.22,u=x+dx*w*(1+.035*l),t=z+dz*d*(1+.035*l),r=y+b*h+.067*l-.128;
+ let j=positions.length/3,mx=.139*Math.sin(k),mz=.139*Math.cos(k);
+ positions.push(u,r,t,u+mx*.52-mz*.33,r+.035,t+mz*.52+mx*.33,u+mx,r+.037+.068*Math.sin(k*4),t+mz,u+mx*.52+mz*.33,r+.024,t+mz*.52-mx*.33);
+ indices.push(j,j+1,j+2,j,j+2,j+3);
+ for(let e=0;e<4;e++){
+ let f=.69+.22*Math.cos(k*4)+.14*e;
+ normals.push(dx,.51+b*.48,dz);dye.push(c.r*f,c.g*f,c.b*f);params.push(.04,.04,.09,.48);finish.push(.18,.12,17)
+ }
+ }
+ }
+ }
  for(let i=0;i<count;i++){
  let a=rng()*tau,b=rng()*2-1,co=Math.sqrt(1-b*b),nx=Math.cos(a)*co,nz=Math.sin(a)*co;
  let u=x+nx*w*.954,v=y+b*h*.947,t=z+nz*d*.954,s=Math.min(w,d)*(.049+rng()*.115);

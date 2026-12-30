@@ -102,8 +102,12 @@ for(let x of crossings){
  rect(concrete,sidewalk,x,z+dir*5.1,2*w,4.1,.074);if(dir<0)rect(concrete,sidewalk,x,67.4,7.2,5.6,.073);
  for(let i=0;i<8;i++){
  let h=1.01-i*.12;
- rect('#b48368',brick,x,z+dir*(i+.5)*.42,2*w,.421,h);
- rect('#efd1a1',stone,x,z+dir*(i+.87)*.42,2*w,.11,.046,h-.041)
+ // Only the side flights continue past the fountain.
+ for(let offset of w===9?[-6.9,6.9]:[0]){
+  let width=w===9?4.2:2*w;
+  rect('#b48368',brick,x+offset,z+dir*(i+.5)*.42,width,.421,h);
+  rect('#efd1a1',stone,x+offset,z+dir*(i+.87)*.42,width,.11,.046,h-.041)
+ }
  }
  for(let s of [-1,1]){
  let a=x+w*s,b=a+L*s,g=u=>1.01-.96*Math.abs(u-a)/L;

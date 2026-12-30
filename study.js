@@ -48,24 +48,16 @@ in vec3 ray;
 void main(){
  vec3 d=normalize(ray),M=md();float h=d.y,a=atan(d.x,-d.z),ang=acos(clamp(dot(M,d),-1.,1.));
  vec2 uv=vec2(a,h);
- float b=(texture(br0,uv*vec2(.65,1.65)).r-.5)*paint;
- float g=(texture(br1,uv*3.).r-.5)*paint;
+ float b=(texture(br0,uv*vec2(.65,1.65)).r-.5)*mix(paint,.75,day);
+ float g=(texture(br1,uv*3.).r-.5)*mix(paint,.75,day);
  vec3 mid=mix(vec3(.017,.052,.105),vec3(.012,.146,.157),day),top=mix(vec3(.007,.017,.05),vec3(.004,.058,.079),day);
  vec3 c=mix(mix(mist()*1.14,mid,smoothstep(-.018,.24,h+b*.028)),top,smoothstep(.15,.68,h));
- float rad=mix(.028,.019,day),power=mix(1.,.85,day);
+ float rad=mix(.028,.043,day),power=mix(1.,.85,day);
  c+=haze()*(.5*exp(-max(0.,ang-rad)/.045)+.41*exp(-ang/.27))*power;
  float cl=fbm(uv*vec2(4.6,13.)+vec2(4.12+time*.004,3.16))+.12*b;
  float cm=smoothstep(.48,.67,cl)*smoothstep(.016,.118,h);
  c=mix(c,mix(c*.44+vec3(.007,.016,.025),c*.75+vec3(.077,.033,.015),day),cm*.82);
  c+=haze()*smoothstep(.48,.56,cl)*(1.-smoothstep(.56,.69,cl))*exp(-ang/.22)*.49;
- if(day>.5){
- vec2 p=d.xz/(max(.06,h+.075))*vec2(.76,1.48)+vec2(time*.009,3.1);
- float f=fbm(p+fbm(p*1.7)*.7);
- vec3 horizon=mix(vec3(1.,.374,.162),vec3(.54,.23,.296),smoothstep(.012,.25,h));
- vec3 zenith=mix(horizon,vec3(.072,.104,.244),smoothstep(.12,.73,h));
- c=mix(zenith,mix(vec3(1.,.485,.246),vec3(.244,.126,.217),smoothstep(.43,.69,f)),smoothstep(.355,.62,f)*smoothstep(.01,.14,h)*.82);
- c+=vec3(.72,.293,.089)*exp(-ang*3.2)+vec3(1.,.69,.27)*exp(-ang*19.);
- }
  vec2 cell=uv*38.;vec2 id=floor(cell);float st=hash(id+11.);
  float rr=length(fract(cell)-.2-.6*vec2(hash(id),hash(id+33.)));
  float ss=.014+.028*st*st;
@@ -87,7 +79,7 @@ void main(){
  float bank=smoothstep(-.004,.033,h+(.011*noise(uv*47.)-.006)+b*.005);
  beauty=vec4(mix(valley(d),c,bank),1.);shape=vec4(.5,.5,1.,0.);
 }`}));
-sky.frustumCulled=false;sky.renderOrder=-1;world.add(sky);
+sky.frustumCulled=false;sky.renderOrder=5;world.add(sky);
 const surface=new T.ShaderMaterial({uniforms,glslVersion:T.GLSL3,side:T.DoubleSide,
 vertexShader:`
 in vec3 dye;in vec4 params;in vec3 finish;out vec3 P,N,C;flat out vec4 A;flat out vec3 B;
@@ -308,6 +300,12 @@ void main(){
  float d=z(v);
  float line=max(max(edge(vec2(1,0),d,n),edge(vec2(-1,0),d,n)),max(edge(vec2(0,1),d,n),edge(vec2(0,-1),d,n)));
  vec3 c=texture2D(image,v).rgb;
+ vec3 lft=texture2D(image,v-vec2(px.x,0.)).rgb,rgt=texture2D(image,v+vec2(px.x,0.)).rgb;
+ vec3 up=texture2D(image,v+vec2(0.,px.y)).rgb,dn=texture2D(image,v-vec2(0.,px.y)).rgb;
+ vec3 gx=abs(lft-rgt),gy=abs(up-dn);
+ float ax=length(gx),ay=length(gy);
+ vec3 aa=mix((lft+rgt)*.5,(up+dn)*.5,smoothstep(-.16,.16,ax-ay));
+ c=mix(c,aa,.34*smoothstep(.024,.17,ax+ay));
  if(d<68.){
  float occ=0.;
  for(int i=0;i<10;i++){
@@ -321,11 +319,11 @@ void main(){
  c=mix(c,vec3(.003,.003,.007),line*ink*.99);
  c+=texture2D(bloom,v).rgb*mix(.78,.24,day);
  vec2 dv=(v-.5)*vec2(1.225,1.072);
- c*=1.35*mix(1.,.86,day)*(1.-.34*smoothstep(.30,.82,length(dv)));
+ c*=1.35*mix(1.,.89,day)*(1.-.34*smoothstep(.30,.82,length(dv)));
  float mx=max(.0001,max(c.r,max(c.g,c.b)));
  c=mix(aces(c),c*aces(vec3(mx)).r/mx,.50);
  float l=dot(c,vec3(.2126,.7152,.0722));
- c=max(vec3(0),vec3(l)+(c-l)*mix(.96,.955,day));
+ c=max(vec3(0),vec3(l)+(c-l)*mix(.93,1.11,day));
  c=pow(c,vec3(1./2.2))+vec3(-.006,.002,.016)*(1.-l)*(1.-l);
  float gr=(texture2D(grain,gl_FragCoord.xy*(1.7/1024.)).r-.5)*.008*paint;
  gl_FragColor=vec4(c*(1.+gr*1.5)+gr*.25,1.);
