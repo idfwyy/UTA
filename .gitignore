@@ -1,3 +1,8 @@
 mall.js
 __pycache__/
 .DS_Store
+node_modules/
+dist/
+legacy.html
+assets/students/*.vrm
+assets/students/*.VRM

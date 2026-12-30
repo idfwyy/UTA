@@ -1,37 +1,27 @@
+# Library Mall · sunset study
 
+This branch is a small, walkable art and motion study for Find Dr. Microwave at UT Arlington. The original campus build stays on main. There is no deployment workflow.
 
-## Play locally
+## Run it
 
-Download and extract the repository, then open **index.html** in a browser with hardware acceleration enabled. The game is bundled in one file. No server or npm install is required.
+Use Node 22.12 or later. Run `npm ci` and `npm run dev`. For a production build run `npm run build` followed by `npm run preview`. Vite emits a relative-path dist directory suitable for GitHub Pages. No hosting account or service is needed to test it. For an optional portable review file run `node tools/preview.mjs` after building.
 
-- Move with WASD, hold Shift to run, and drag to look around.
-- Use the campus index or viewpoint menu to jump to a location.
-- Press N for night or sunset, H to hide controls, and R to return to Library Mall.
-- Try **Students · Library** or **Students · Fine Arts** for the conversation prototype. Voices are optional and depend on your browser's speech synthesis support.
+WASD or the touch pad moves the player. Shift runs. Drag or use the arrow keys to look around. R resets, H toggles controls, N switches lighting, B toggles brush modulation, and I toggles ink. Number keys and the menu recall camera positions. The test boundary is local to Library Mall. The rest of the campus, elevators and campus index are outside this pilot.
 
-## Build
+## Review route
 
-Run `python3 build.py` from the repository root. Python's standard library is sufficient. The build assembles the scene modules into a temporary mall.js and packages them with the assets in index.html.
+1. Start at Library Mall. Look for the flags, lit evergreen, blue chair, squirrel, scooter and passing student.
+2. Select Student portrait, Face and Hand. The student speaks when approached. Voices use browser speech synthesis if enabled. The dialogue text is copied from walk.js.
+3. Select Bench and stay for 28 seconds to see the sit and stand cycle. Check the scooter and walk views. The scooter follows a loop below the terrace. Crossing its path triggers the fall test.
+4. Try both stair approaches and the chair side path. Check foot contact from the side. Use the Central Library view to review stone edges and window depth.
 
-- **study.js**, **shader.js** and **page.html** contain the rendering foundation, materials and interface.
-- **campus.js** and the surrounding district modules define buildings, paths, vehicles and scenery.
-- **people.js**, **wildlife.js** and **walk.js** handle animation and interaction.
-- **osm.py** reads the local campus map extract. **pack.py** embeds the dependencies.
+## Assets and source
 
-The campus is an artistic reconstruction with approximate features, including the former University Center. The latest graphics and character changes are in progress.
+- Add local VRM files to assets/students/ before starting Vite, or rebuild after adding them. Valid humanoid VRM files take priority in filename order. Local student files are ignored by Git. Inspect the build before sharing it because Vite includes those files in dist. Only use avatars with appropriate permission.
+- The four roles use three [VRoid Studio samples from OpenGameArt](https://opengameart.org/content/vroid-studio-cc0-models) listed as CC0. HairSample Male appears twice with different materials. Other sources are Sakurada Fumiriya and Sendagaya Shino. Their embedded metadata is retained. Sample textures are reduced for the browser. Student clothing, expressions, hand orientation and spring behavior vary by file.
+- [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) and [Universal Animation Library 2](https://quaternius.com/packs/universalanimationlibrary2.html) by Quaternius, Standard editions, CC0. The compressed GLBs contain selected animation tracks and source bones. The greeting is keyed separately. The scooter pose uses inverse kinematics, and the crash uses jointed Rapier bodies plus the get-up clip.
+- Rebuild the optimized assets with Python 3 and ImageMagick. Put the three original ZIP files and the two non-root-motion UAL1_Standard.glb and UAL2_Standard.glb files in an input folder. Run `python tools/prepare.py INPUT 1 2 hairsample_male sakurada_fumiriya sendagaya_shino`.
+- The plaza adapts the existing campus measurements, chair, paths, terrain, façade and flag drawings. The far skyline is a backdrop. Brush data is from the supplied look engine. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. The original extract remains in refs/map.xml. Three.js license is included.
+- The original root scripts are retained for reference. The Vite app imports the files in src/. The old Python build now writes legacy.html to avoid overwriting the Vite entry.
 
-## Campus and rendering update
-
-Use the viewpoint menu to inspect Greek Row turnaround, Roundabout · CAPPA, Health Center gate, Central Fountain · side and MAC · West Nedderman Drive. Press N to compare sunset and night. A smoother camera and a second level of detail for moving students are enabled by default.
-
-The turnaround follows the Greek Row service loop in the included OpenStreetMap extract. The gate marks a vehicle-to-pedestrian transition near West 3rd Street. Its precise mounting point, the fountain dimensions and the façades are estimates. The [UTA fountain event page](https://www.uta.edu/student-affairs/student-activities/programs/ambassadors/events) and [Campus Recreation facilities](https://www.uta.edu/student-affairs/campus-recreation/facilities) provided visual references.
-
-## Character models
-
-The bundled `look/tailoring.json` contains the fitted clothing, footwear and MakeHuman hand geometry. To change these meshes edit `model.py`, run `blender -b -P model.py` in this folder using Blender 4.3, then rebuild the HTML. Blender is optional for ordinary builds.
-
-Use Student portrait and Library conversation in the viewpoint menu to inspect the facial motion and gestures. Dialogue is scripted, with approximate mouth movement. Optional speech uses browser voices and can differ between devices.
-
-## Credits
-
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0, including the derived layout. Three.js is distributed under the [MIT license](THREE-LICENSE.txt). The MakeHuman hm08 base mesh in look/head.obj is CC0. The brush texture comes from the project's supplied look engine.
+See REVIEW.md for outstanding issues. This is a review build, not a performance sign-off.
