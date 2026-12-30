@@ -1,6 +1,4 @@
-# Find Dr. Microwave · UT Arlington
 
-A first-person walk around UT Arlington, built with Three.js and custom WebGL 2 shaders. This snapshot focuses on exploring campus. The multiplayer cat hunt is still planned.
 
 ## Play locally
 
